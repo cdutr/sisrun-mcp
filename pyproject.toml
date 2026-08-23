@@ -11,6 +11,16 @@ license = "MIT"
 requires-python = ">=3.10"
 authors = [{ name = "Carlos Dutra" }]
 keywords = ["mcp", "sisrun", "running", "training", "model-context-protocol"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Utilities",
+]
 dependencies = ["mcp>=1.2"]
 
 [project.scripts]
@@ -18,3 +28,5 @@ sisrun-mcp = "sisrun_mcp.server:main"
 
 [project.urls]
 Homepage = "https://github.com/cdutr/sisrun-mcp"
+Repository = "https://github.com/cdutr/sisrun-mcp"
+Issues = "https://github.com/cdutr/sisrun-mcp/issues"

@@ -1,5 +1,7 @@
 # sisrun-mcp
 
+<!-- mcp-name: io.github.cdutr/sisrun-mcp -->
+
 🇧🇷 [Versão em português abaixo](#em-português-pt-br)
 
 Unofficial [MCP](https://modelcontextprotocol.io) server that exposes your **SisRUN** ([appsisrun.com.br](https://appsisrun.com.br)) training plan to AI assistants like Claude, so you can ask "what did my coach prescribe this week?" and get a structured answer.
@@ -21,9 +23,11 @@ Each workout row carries: date, status (`Proposto` = prescribed, `Feito` = done,
 ## Install
 
 ```bash
-uvx --from git+https://github.com/cdutr/sisrun-mcp sisrun-mcp   # zero-install run
+uvx sisrun-mcp            # zero-install run from PyPI
 # or
-pipx install git+https://github.com/cdutr/sisrun-mcp
+pipx install sisrun-mcp
+# or straight from GitHub
+uvx --from git+https://github.com/cdutr/sisrun-mcp sisrun-mcp
 ```
 
 ## Credentials
@@ -55,7 +59,7 @@ chmod 600 ~/.sisrun/credentials
   "mcpServers": {
     "sisrun": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/cdutr/sisrun-mcp", "sisrun-mcp"]
+      "args": ["sisrun-mcp"]
     }
   }
 }
@@ -98,9 +102,9 @@ O SisRUN não tem API pública, então o servidor lê as mesmas páginas que voc
 **Instalação:**
 
 ```bash
-uvx --from git+https://github.com/cdutr/sisrun-mcp sisrun-mcp
+uvx sisrun-mcp
 # ou
-pipx install git+https://github.com/cdutr/sisrun-mcp
+pipx install sisrun-mcp
 ```
 
 **Credenciais:** seu próprio login do SisRUN, por variáveis de ambiente (`SISRUN_EMAIL` / `SISRUN_PASSWORD`) ou pelo arquivo `~/.sisrun/credentials`:
