@@ -1,26 +1,26 @@
 """Parse a SisRUN planilha week (raw HTML or JSF partial-response) into workout dicts.
 
-Stdlib-only. The page is parsed with a minimal DOM builder — just enough to find
-nodes by their stable, human-authored CSS classes and read their visible text —
+Stdlib-only. The page is parsed with a minimal DOM builder (just enough to find
+nodes by their stable, human-authored CSS classes and read their visible text),
 because every generated id on the page (j_idtNNN) changes when SisRUN redeploys.
 
 Each workout row carries:
   date, weekday, status, modality, workout_type, route,
-  distance_km        — the coach's own `Distância` field (blank on interval days!)
-  planned_km         — the honest prescribed distance (see below)
-  planned_km_is_est  — "yes" when a timed step was converted at an assumed pace
+  distance_km        : the coach's own `Distância` field (blank on interval days!)
+  planned_km         : the honest prescribed distance (see below)
+  planned_km_is_est  : "yes" when a timed step was converted at an assumed pace
   intensity, hr_min, hr_max, time_min, time_max,
-  structure          — the coach's structured session, flattened with ` | `
+  structure          : the coach's structured session, flattened with ` | `
   coach_note,
-  done_date, done_distance_km, done_time, done_hr, done_kcal  — SisRUN's own
+  done_date, done_distance_km, done_time, done_hr, done_kcal  : SisRUN's own
                        auto-association of a Garmin/Strava activity to the row
   week_start
 
 Statuses: Proposto (prescribed, not yet done) / Feito / Não Feito / Feito Avulso
-(NOT prescribed — an activity SisRUN auto-imported and could not match).
+(NOT prescribed: an activity SisRUN auto-imported and could not match).
 
 Why planned_km exists: SisRUN's `Distância` field is EMPTY for every interval,
-hill and time-based session — exactly the biggest sessions in the plan — and on
+hill and time-based session (exactly the biggest sessions in the plan), and on
 interval days it counts the reps only. Summing that column undercounts the real
 prescription by ~35% (SisRUN's own "Evolução Semanal" panel has the same bug).
 planned_km derives the honest number from the structured session, expanding
@@ -56,7 +56,7 @@ class _Node:
 
 
 class _TreeBuilder(HTMLParser):
-    """Minimal DOM builder — enough to find a node by class and read its text."""
+    """Minimal DOM builder: enough to find a node by class and read its text."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -189,7 +189,7 @@ def _plan_num(s):
 # Distance derivation from the coach's structured session.
 _STEP_KM_RE = re.compile(r"por\s+([\d.,]+)\s*km\b", re.I)
 _STEP_M_RE = re.compile(r"por\s+([\d.,]+)\s*m(?![a-z])", re.I)
-# "completar entre 115m e 134m" — the plan's own distance estimate for a timed step.
+# "completar entre 115m e 134m": the plan's own distance estimate for a timed step.
 _STEP_COMPLETAR_M_RE = re.compile(r"completar entre\s+([\d.,]+)\s*m\s+e\s+([\d.,]+)\s*m\b", re.I)
 _STEP_MIN_RE = re.compile(r"por\s+([\d.,]+)\s*min\b", re.I)
 _STEP_HOUR_RE = re.compile(r"por\s+([\d.,]+)\s*h\b", re.I)
@@ -299,7 +299,7 @@ def _parse_plan_workouts(day_text):
         if md and "adicionado automaticamente" not in md.group(1):
             coach_note = md.group(1).strip()
 
-        # What SisRUN itself matched to this prescription — the coach-side view
+        # What SisRUN itself matched to this prescription: the coach-side view
         # of "was it fulfilled" (SisRUN auto-imports Garmin/Strava activities).
         done = {}
         parts = chunk.split("Feedback do Aluno", 1)
@@ -362,7 +362,7 @@ def parse_week_html(raw):
     """All workout rows for one week of planilha HTML, sorted by (date, seq).
 
     Raises ValueError when no week header is present. A week the coach has not
-    published yet parses to an empty list — that is data, not an error.
+    published yet parses to an empty list; that is data, not an error.
     """
     body = _unwrap_jsf(raw)
     header = WEEK_HEADER_RE.search(body)
@@ -374,7 +374,7 @@ def parse_week_html(raw):
     for weekday, daynum, text in _plan_day_blocks(raw):
         day = start + timedelta(days=WEEKDAYS_PT.index(weekday))
         if day.day != daynum:
-            # Week header and day cells disagree — skip rather than mis-date.
+            # Week header and day cells disagree; skip rather than mis-date.
             continue
         for seq, row in enumerate(_parse_plan_workouts(text)):
             row["date"] = day.isoformat()
@@ -387,7 +387,7 @@ def parse_week_html(raw):
 
 
 def detail_panels_missing(raw):
-    """True when workouts are present but no detail panels rendered — the
+    """True when workouts are present but no detail panels rendered, i.e. the
     accordion-state-not-sent regression. Callers should surface this loudly."""
     body = _unwrap_jsf(raw)
     workouts = body.count("Feedback deste treino")

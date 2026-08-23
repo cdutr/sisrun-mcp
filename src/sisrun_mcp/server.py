@@ -1,9 +1,9 @@
 """MCP server exposing the SisRUN training plan (planilha) as tools.
 
 Tools:
-  get_current_week()        — every workout row of the week on display
-  get_week(date)            — the week containing an ISO date (walks the site)
-  get_upcoming(weeks_ahead) — prescribed-but-not-done rows from today forward
+  get_current_week()        : every workout row of the week on display
+  get_week(date)            : the week containing an ISO date (walks the site)
+  get_upcoming(weeks_ahead) : prescribed-but-not-done rows from today forward
 
 All tools return JSON. Credentials come from SISRUN_EMAIL / SISRUN_PASSWORD or
 ~/.sisrun/credentials (email= / password=, chmod 600).
@@ -42,7 +42,7 @@ def _week_payload(html: str) -> dict:
     }
     if detail_panels_missing(html):
         payload["warning"] = (
-            "workouts are present but their detail panels did not render — "
+            "workouts are present but their detail panels did not render; "
             "prescription structure may be missing from this response"
         )
     return payload
@@ -52,7 +52,7 @@ def _week_payload(html: str) -> dict:
 def get_current_week() -> str:
     """The current week's training plan: every workout with status (Proposto =
     prescribed / Feito = done / Feito Avulso = auto-imported, not prescribed),
-    modality, prescribed distance (planned_km is the honest number — the raw
+    modality, prescribed distance (planned_km is the honest number; the raw
     distance_km field is blank on interval days), pace/HR windows, the coach's
     structured session, and what SisRUN matched as delivered."""
     try:
@@ -102,7 +102,7 @@ def get_upcoming(weeks_ahead: int = 1) -> str:
 
 
 def selftest() -> int:
-    """Fetch and print the current week without any MCP client — for debugging."""
+    """Fetch and print the current week without any MCP client, for debugging."""
     try:
         html = SisrunClient().current_week_html()
     except SisrunError as e:

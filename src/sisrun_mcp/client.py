@@ -1,18 +1,18 @@
-"""HTTP client for SisRUN (appsisrun.com.br) — login, week fetch, week navigation.
+"""HTTP client for SisRUN (appsisrun.com.br): login, week fetch, week navigation.
 
 SisRUN is JSF + PrimeFaces 8.0, so every request carries a javax.faces.ViewState
-token and the widget IDs (j_idt381 etc.) are server-generated — they change
+token and the widget IDs (j_idt381 etc.) are server-generated: they change
 whenever the vendor redeploys. Nothing here hardcodes them. The submit button and
 the week-navigation buttons are located at runtime by their stable, human-authored
 attributes (title="Muda para semana anterior", the frmLogin form id), and the
-ViewState is re-read from every response. The current week needs no AJAX at all —
+ViewState is re-read from every response. The current week needs no AJAX at all;
 it is fully rendered on a plain GET of the planilha page.
 
 The load-bearing subtlety: the day detail panels (Estruturado, Feedback do Aluno,
 splits) are PrimeFaces accordions, and the server only renders their contents when
 the request carries their expanded state (`...tableSegunda:0:j_idtNNN_active=...`)
 AND `javax.faces.partial.execute=@all`. Post without them and you get summary rows
-with no prescriptions at all — silently. Worse, that state must be accumulated
+with no prescriptions at all, silently. Worse, that state must be accumulated
 across hops: the show-detail checkbox lives outside the re-rendered panel, so
 harvesting fresh from each AJAX response drops it. Session.absorb_state() exists
 for exactly this.
@@ -41,7 +41,7 @@ USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
-# Be a polite client on someone else's server — one week per request, spaced out.
+# Be a polite client on someone else's server: one week per request, spaced out.
 REQUEST_DELAY_S = 0.6
 
 WEEK_RE = re.compile(r"(\d{2}/\d{2}/\d{4}) até (\d{2}/\d{2}/\d{4})")
@@ -50,7 +50,7 @@ DATA_URI_RE = re.compile(r"data:[a-zA-Z0-9.+/-]+;base64,[A-Za-z0-9+/=]+")
 
 
 class SisrunError(RuntimeError):
-    """Anything that stops us talking to SisRUN — network, auth, layout change."""
+    """Anything that stops us talking to SisRUN: network, auth, layout change."""
 
 
 def load_credentials() -> tuple[str, str]:
@@ -203,7 +203,7 @@ INPUT_RE = re.compile(r"<input\b[^>]*>", re.I)
 def harvest_state(body, form):
     """Collect every form input the browser would resend for `form`.
 
-    This is not optional politeness — it is load-bearing. The day detail panels
+    This is not optional politeness; it is load-bearing. The day detail panels
     (Estruturado, Feedback do Aluno, splits) are PrimeFaces accordions, and the
     server only renders their contents when the request carries their expanded
     state (`...tableSegunda:0:j_idtNNN_active=0,1,2,3,4,5`). Post without it and
@@ -233,11 +233,11 @@ def harvest_state(body, form):
 def login(session, email, password):
     page = session.get(LOGIN_URL)
     if session.view_state is None:
-        raise SisrunError("SisRUN login page had no ViewState — the site layout may have changed.")
+        raise SisrunError("SisRUN login page had no ViewState; the site layout may have changed.")
 
     btn, _ = find_button(page, "frmLogin", fallback_any=True)
     if not btn:
-        raise SisrunError("Could not find the SisRUN login button — site layout may have changed.")
+        raise SisrunError("Could not find the SisRUN login button; the site layout may have changed.")
 
     resp = session.post(LOGIN_URL, {
         "javax.faces.partial.ajax": "true",
@@ -253,7 +253,7 @@ def login(session, email, password):
 
     if '"logado":true' not in html_mod.unescape(resp):
         if "senha" in resp.lower() or "inválid" in resp.lower():
-            raise SisrunError("SisRUN rejected the credentials — check them.")
+            raise SisrunError("SisRUN rejected the credentials. Check them.")
         raise SisrunError("SisRUN login did not succeed (no `logado:true` in the response).")
 
 
@@ -283,7 +283,7 @@ def navigate(session, body, direction):
     fields = {
         "javax.faces.partial.ajax": "true",
         "javax.faces.source": bid,
-        # @all, not the form id — matches what the real client sends. With a
+        # @all, not the form id, matching what the real client sends. With a
         # narrower execute the server skips the accordion state and returns
         # summary rows without any workout detail.
         "javax.faces.partial.execute": "@all",
@@ -300,7 +300,7 @@ def navigate(session, body, direction):
 
 
 def strip_inline_images(body):
-    """Drop base64 data: URIs — ~70% of every page, never parsed."""
+    """Drop base64 data: URIs (~70% of every page, never parsed)."""
     return DATA_URI_RE.sub("data:[stripped]", body)
 
 
@@ -331,12 +331,12 @@ class SisrunClient:
         self._ensure_login()
         body = self._session.get(PLAN_URL)
         if not week_label(body):
-            # Most likely an expired server session — log in again, once.
+            # Most likely an expired server session. Log in again, once.
             self._reset()
             self._ensure_login()
             body = self._session.get(PLAN_URL)
             if not week_label(body):
-                raise SisrunError("Fetched the planilha but found no week header — layout changed?")
+                raise SisrunError("Fetched the planilha but found no week header. Layout changed?")
         self._cache[week_start_iso(body)] = body
         return body
 
