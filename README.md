@@ -1,5 +1,7 @@
 # sisrun-mcp
 
+🇧🇷 [Versão em português abaixo](#em-português-pt-br)
+
 Unofficial [MCP](https://modelcontextprotocol.io) server that exposes your **SisRUN** ([appsisrun.com.br](https://appsisrun.com.br)) training plan to AI assistants like Claude, so you can ask "what did my coach prescribe this week?" and get a structured answer.
 
 SisRUN has no public API, so this reads the same web pages you see in your browser, with your own credentials, and parses them into structured workout data. It is read-only: it never writes anything to SisRUN.
@@ -75,11 +77,50 @@ SisRUN is JSF + PrimeFaces 8.0. Every request carries a `javax.faces.ViewState` 
 
 The client is deliberately polite: one week per request, spaced 0.6 s apart, and week HTML is cached per process.
 
+## Contributing
+
+Bug reports, feature suggestions and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). English or Portuguese, both fine.
+
 ## Status & disclaimers
 
 - **Unofficial.** Not affiliated with, endorsed by, or supported by SisRUN. It may break whenever SisRUN changes their site; issues and PRs welcome.
 - **Your data only.** This accesses your own training plan with your own credentials — the same data portability the LGPD grants you. Don't use it against accounts that aren't yours, and respect SisRUN's terms of service.
 - Tested against real accounts since 2026-07. Python ≥ 3.10, single dependency (`mcp`).
+
+## Em português (pt-BR)
+
+Servidor [MCP](https://modelcontextprotocol.io) **não oficial** que expõe sua planilha de treinos do **SisRUN** ([appsisrun.com.br](https://appsisrun.com.br)) para assistentes de IA como o Claude. Com ele você pergunta "o que o treinador prescreveu essa semana?" e recebe os treinos estruturados: status (Proposto / Feito / Feito Avulso), distância, faixas de ritmo e FC, a estrutura da sessão (aquecimento, tiros, recuperações), a observação do treinador e o que o SisRUN associou como realizado (o SisRUN importa suas atividades do Garmin/Strava automaticamente).
+
+O SisRUN não tem API pública, então o servidor lê as mesmas páginas que você vê no navegador, com as suas próprias credenciais. É somente leitura: nunca escreve nada no SisRUN.
+
+**Ferramentas:** `get_current_week()` (semana atual), `get_week(date)` (semana de uma data), `get_upcoming(weeks_ahead)` (treinos propostos daqui pra frente).
+
+**Instalação:**
+
+```bash
+uvx --from git+https://github.com/cdutr/sisrun-mcp sisrun-mcp
+# ou
+pipx install git+https://github.com/cdutr/sisrun-mcp
+```
+
+**Credenciais** — seu próprio login do SisRUN, por variáveis de ambiente (`SISRUN_EMAIL` / `SISRUN_PASSWORD`) ou pelo arquivo `~/.sisrun/credentials`:
+
+```
+email=voce@exemplo.com
+password=suasenha
+```
+
+```bash
+chmod 600 ~/.sisrun/credentials
+```
+
+⚠️ **A senha fica em texto puro** — o SisRUN não oferece token nem OAuth, então não existe opção melhor. Mantenha o arquivo com `chmod 600` e nunca faça commit dele.
+
+**Sobre `planned_km`:** o campo `Distância` do próprio SisRUN fica vazio em todo treino intervalado, de subida ou por tempo — e em dias de tiro conta só as repetições. Somar essa coluna subestima a prescrição real em ~35% (o painel "Evolução Semanal" do próprio SisRUN tem esse mesmo bug). O `planned_km` deriva o número honesto a partir da sessão estruturada do treinador, expandindo os blocos `Repetir Nx`.
+
+**Avisos:** projeto não afiliado, não endossado e não suportado pelo SisRUN — pode quebrar quando o site mudar (issues e PRs são bem-vindos). Ele acessa apenas os seus dados, com as suas credenciais — a mesma portabilidade de dados que a LGPD garante a você. Não use contra contas que não são suas e respeite os termos de uso do SisRUN.
+
+Para depurar sem cliente MCP: `python -m sisrun_mcp selftest` imprime a semana atual em JSON.
 
 ## License
 
