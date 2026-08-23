@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.cdutr/sisrun-mcp",
   "title": "SisRUN Training Plan",
-  "description": "Read your SisRUN (appsisrun.com.br) training plan: prescribed workouts, pace/HR windows, structured sessions and what was delivered",
+  "description": "Read your SisRUN (appsisrun.com.br) training plan: prescribed workouts, pace/HR windows, structure",
   "repository": {
     "url": "https://github.com/cdutr/sisrun-mcp",
     "source": "github"
